@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Automation Audit</title>
+<style>
+  :root {
+    --bg: #0a0a12; --surface: #12121e; --surface2: #1a1a2e; --border: #2a2a44;
+    --accent: #6c8eff; --accent2: #a78bfa; --green: #34d399; --red: #f87171;
+    --text: #e2e8f0; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 2.5rem; }
+  h1 { font-size: 2rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 0.5rem; }
+  .subtitle { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 1.25rem; }
+  .card-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 1rem; }
+  .question { margin-bottom: 1.5rem; }
+  .q-text { font-size: 0.95rem; margin-bottom: 0.75rem; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .opt { display: flex; align-items: center; gap: 0.75rem; cursor: pointer;
+    padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: 8px;
+    transition: border-color 0.15s, background 0.15s; }
+  .opt:hover { border-color: var(--accent); background: rgba(108,142,255,0.06); }
+  .opt input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+  .opt.selected { border-color: var(--accent); background: rgba(108,142,255,0.12); }
+  .opt-label { font-size: 0.9rem; line-height: 1.4; }
+  select { width: 100%; padding: 0.6rem 0.9rem; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    font-size: 0.95rem; outline: none; cursor: pointer; }
+  select:focus { border-color: var(--accent); }
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 99px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px; transition: width 0.4s; }
+  .progress-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .btn { width: 100%; padding: 0.85rem; border-radius: 10px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; border: none; transition: opacity 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted);
+    margin-bottom: 0.75rem; }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .nav { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+  .nav .btn { flex: 1; }
+  #step-industry label { display: block; font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 0.5rem; font-weight: 500; }
+  input[type=text] { width: 100%; padding: 0.6rem 0.9rem; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    font-size: 0.95rem; outline: none; margin-bottom: 1.25rem; }
+  input[type=text]:focus { border-color: var(--accent); }
+  .hidden { display: none !important; }
+  #error-msg { color: var(--red); font-size: 0.85rem; margin-top: 0.75rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Business Automation Audit</h1>
+    <p class="subtitle">Answer a few questions about how you run your business.<br>Get a free scored report showing where you're losing time.</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-label" id="progress-label">Step 1 of 6</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:16%"></div></div>
+  </div>
+
+  <!-- Step 0: Industry -->
+  <div id="step-industry" class="card">
+    <div class="card-title">About your business</div>
+    <label>Business name (optional)</label>
+    <input type="text" id="biz-name" placeholder="e.g. Philly Property Group">
+    <label>What type of business do you run?</label>
+    <select id="industry">
+      <option value="generic">General small business</option>
+      <option value="restaurant">Restaurant / Food service</option>
+      <option value="property_manager">Property management</option>
+      <option value="agency">Agency / Consulting</option>
+      <option value="contractor">Contractor / Trades</option>
+      <option value="retail">Retail / E-commerce</option>
+    </select>
+    <div class="nav">
+      <button class="btn btn-primary" onclick="startAudit()">Start Free Audit →</button>
+    </div>
+  </div>
+
+  <!-- Steps 1–5: Category questions (rendered dynamically) -->
+  <div id="step-questions" class="hidden">
+    <div class="card" id="q-card">
+      <div class="card-title" id="cat-label"></div>
+      <div id="questions-container"></div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextStep()">Next →</button>
+    </div>
+    <div id="error-msg" class="hidden">Please answer all questions before continuing.</div>
+  </div>
+
+  <!-- Submitting -->
+  <div id="step-submitting" class="hidden card" style="text-align:center;padding:3rem 1.5rem;">
+    <div style="font-size:2rem;margin-bottom:1rem;">⏳</div>
+    <div style="font-size:1.1rem;font-weight:600;">Analyzing your business...</div>
+    <div style="color:var(--muted);font-size:0.9rem;margin-top:0.5rem;">Building your custom report</div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let categories = [];
+let currentCatIdx = 0;
+let answers = {};
+let industry = 'generic';
+let bizName = '';
+
+async function startAudit() {
+  industry = document.getElementById('industry').value;
+  bizName = document.getElementById('biz-name').value.trim();
+  document.getElementById('step-industry').classList.add('hidden');
+  document.getElementById('step-questions').classList.remove('hidden');
+
+  const res = await fetch(`${API}/api/questions?industry=${industry}`);
+  const data = await res.json();
+  categories = data.categories;
+  renderCategory(0);
+}
+
+function renderCategory(idx) {
+  currentCatIdx = idx;
+  const cat = categories[idx];
+  const total = categories.length;
+
+  document.getElementById('cat-label').textContent = cat.label;
+  document.getElementById('progress-label').textContent = `Step ${idx + 2} of ${total + 1}`;
+  document.getElementById('progress-fill').style.width = `${((idx + 2) / (total + 1)) * 100}%`;
+  document.getElementById('next-btn').textContent = idx < total - 1 ? 'Next →' : 'Get My Report →';
+
+  const container = document.getElementById('questions-container');
+  container.innerHTML = cat.questions.map((q, qi) => `
+    <div class="question">
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <label class="opt ${answers[q.id] === oi ? 'selected' : ''}" id="opt-${q.id}-${oi}">
+            <input type="radio" name="${q.id}" value="${oi}" ${answers[q.id] === oi ? 'checked' : ''}
+              onchange="selectOpt('${q.id}', ${oi})">
+            <span class="opt-label">${opt.label}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('error-msg').classList.add('hidden');
+}
+
+function selectOpt(qId, optIdx) {
+  answers[qId] = optIdx;
+  // Update styling
+  document.querySelectorAll(`[name="${qId}"]`).forEach((el, i) => {
+    el.closest('.opt').classList.toggle('selected', i === optIdx);
+  });
+}
+
+function prevStep() {
+  if (currentCatIdx === 0) {
+    document.getElementById('step-questions').classList.add('hidden');
+    document.getElementById('step-industry').classList.remove('hidden');
+    document.getElementById('progress-fill').style.width = '16%';
+    document.getElementById('progress-label').textContent = 'Step 1 of 6';
+  } else {
+    renderCategory(currentCatIdx - 1);
+  }
+}
+
+async function nextStep() {
+  const cat = categories[currentCatIdx];
+  const unanswered = cat.questions.filter(q => answers[q.id] === undefined);
+  if (unanswered.length > 0) {
+    document.getElementById('error-msg').classList.remove('hidden');
+    return;
+  }
+
+  if (currentCatIdx < categories.length - 1) {
+    renderCategory(currentCatIdx + 1);
+  } else {
+    await submitAudit();
+  }
+}
+
+async function submitAudit() {
+  document.getElementById('step-questions').classList.add('hidden');
+  document.getElementById('step-submitting').classList.remove('hidden');
+
+  const res = await fetch(`${API}/api/audit`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ industry, business_name: bizName || null, answers }),
+  });
+  const data = await res.json();
+  window.location.href = `/report/${data.slug}`;
+}
+</script>
+</body>
+</html>

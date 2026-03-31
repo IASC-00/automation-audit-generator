@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Automation Audit Report</title>
+<style>
+  :root {
+    --bg: #0a0a12; --surface: #12121e; --surface2: #1a1a2e; --border: #2a2a44;
+    --accent: #6c8eff; --accent2: #a78bfa; --green: #34d399; --red: #f87171;
+    --yellow: #fbbf24; --text: #e2e8f0; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 2.5rem; }
+  .report-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .report-meta { color: var(--muted); font-size: 0.85rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 1.25rem; }
+  .section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 1rem; }
+  .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  @media (max-width: 560px) { .score-grid { grid-template-columns: 1fr 1fr; } }
+  .score-box { background: var(--surface2); border-radius: 10px; padding: 1rem; text-align: center; }
+  .score-val { font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.25rem; }
+  .score-lbl { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+  .cat-row { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-name { flex: 1; font-size: 0.9rem; }
+  .cat-bar-wrap { flex: 1.5; }
+  .cat-bar { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .cat-score { font-size: 0.85rem; font-weight: 600; width: 44px; text-align: right; }
+  .rec-item { padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-header { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .priority-badge { font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 2px 7px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .priority-high { background: rgba(248,113,113,0.2); color: var(--red); }
+  .priority-medium { background: rgba(251,191,36,0.15); color: var(--yellow); }
+  .rec-title { font-weight: 600; font-size: 0.95rem; }
+  .rec-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 0.4rem; }
+  .rec-tool { font-size: 0.78rem; color: rgba(108,142,255,0.7); font-style: italic; }
+  .cta { background: linear-gradient(135deg, #1a1040, #0f1628); border: 1px solid #3730a3;
+    border-radius: 12px; padding: 1.75rem; text-align: center; }
+  .cta h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .cta p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.5; }
+  .cta-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+    border: none; border-radius: 8px; padding: 0.7rem 1.5rem; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-secondary { background: transparent; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.7rem 1.5rem; font-size: 0.9rem; text-decoration: none;
+    display: inline-block; }
+  .share-wrap { text-align: center; margin-bottom: 1.25rem; }
+  .share-url { font-size: 0.8rem; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.5rem 0.9rem; color: var(--muted); word-break: break-all; }
+  .copy-btn { font-size: 0.78rem; color: var(--accent); border: none; background: none;
+    cursor: pointer; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="report-title" id="report-title">Your Automation Report</div>
+    <div class="report-meta" id="report-meta"></div>
+  </header>
+
+  <div class="share-wrap">
+    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;">Share this report</div>
+    <div class="share-url" id="share-url"></div>
+    <button class="copy-btn" onclick="copyUrl()">Copy link</button>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Overall Score</div>
+    <div class="score-grid" id="score-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Score by Category</div>
+    <div id="cat-breakdown"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Top Priorities — Do These First</div>
+    <div id="top-priorities"></div>
+  </div>
+
+  <div class="card" id="all-recs-card">
+    <div class="section-label">All Recommendations</div>
+    <div id="all-recs"></div>
+  </div>
+
+  <div class="cta">
+    <h2>Want help implementing this?</h2>
+    <p>I'll walk you through exactly which of these to automate first — and build it with you in a free 30-minute session.</p>
+    <div class="cta-btns">
+      <a href="https://calendly.com/iswain-dev" class="btn-primary" target="_blank">Book Free Session</a>
+      <a href="/" class="btn-secondary">Take Another Audit</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const slug = location.pathname.split('/').pop();
+
+function scoreColor(score) {
+  if (score >= 75) return '#34d399';
+  if (score >= 50) return '#fbbf24';
+  return '#f87171';
+}
+
+function oppLabel(opp) {
+  if (opp >= 70) return 'High opportunity';
+  if (opp >= 40) return 'Medium opportunity';
+  return 'Well optimized';
+}
+
+async function load() {
+  const res = await fetch(`/api/report/${slug}`);
+  if (!res.ok) { document.body.innerHTML = '<p style="text-align:center;padding:4rem;color:#f87171">Report not found.</p>'; return; }
+  const data = await res.json();
+
+  document.getElementById('report-title').textContent =
+    data.business_name ? `${data.business_name} — Automation Report` : 'Your Automation Report';
+  document.getElementById('report-meta').textContent =
+    `${data.industry.replace('_',' ')} · ${new Date(data.created_at).toLocaleDateString()}`;
+
+  document.getElementById('share-url').textContent = location.href;
+
+  // Score grid
+  const grid = document.getElementById('score-grid');
+  grid.innerHTML = `
+    <div class="score-box">
+      <div class="score-val" style="color:${scoreColor(data.overall_score)}">${data.overall_score}</div>
+      <div class="score-lbl">Overall automation score</div>
+    </div>
+    <div class="score-box">
+      <div class="score-val" style="color:#f87171">${data.overall_opportunity}</div>
+      <div class="score-lbl">Automation opportunity</div>
+    </div>
+    <div class="score-box">
+      <div class="score-val" style="color:#6c8eff">${data.top_priorities.length}</div>
+      <div class="score-lbl">High-priority actions</div>
+    </div>
+  `;
+
+  // Category breakdown
+  document.getElementById('cat-breakdown').innerHTML = data.categories.map(cat => `
+    <div class="cat-row">
+      <div class="cat-name">${cat.label}</div>
+      <div class="cat-bar-wrap">
+        <div class="cat-bar">
+          <div class="cat-bar-fill" style="width:${cat.score}%;background:${scoreColor(cat.score)}"></div>
+        </div>
+      </div>
+      <div class="cat-score" style="color:${scoreColor(cat.score)}">${cat.score}</div>
+    </div>
+  `).join('');
+
+  // Top priorities
+  document.getElementById('top-priorities').innerHTML = data.top_priorities.length
+    ? data.top_priorities.map(r => recHtml(r)).join('')
+    : '<p style="color:var(--muted);font-size:0.9rem">No high-priority issues found — your workflows are well optimized!</p>';
+
+  // All recs
+  const allRecs = Object.values(data.recommendations).flat();
+  if (allRecs.length === 0) {
+    document.getElementById('all-recs-card').style.display = 'none';
+  } else {
+    document.getElementById('all-recs').innerHTML = allRecs.map(r => recHtml(r)).join('');
+  }
+}
+
+function recHtml(r) {
+  return `
+    <div class="rec-item">
+      <div class="rec-header">
+        <span class="priority-badge priority-${r.priority}">${r.priority}</span>
+        <div class="rec-title">${r.title}</div>
+      </div>
+      <div class="rec-desc">${r.description}</div>
+      <div class="rec-tool">Tools: ${r.tool_hint}</div>
+    </div>
+  `;
+}
+
+function copyUrl() {
+  navigator.clipboard.writeText(location.href).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy link', 2000);
+  });
+}
+
+load();
+</script>
+</body>
+</html>
