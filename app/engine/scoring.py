@@ -300,7 +300,11 @@ def score_answers(answers: dict[str, int]) -> AuditScore:
                 value = 0
             else:
                 options = q["options"]
-                value = options[answer_idx]["value"] if answer_idx < len(options) else 0
+                value = (
+                    options[answer_idx]["value"]
+                    if 0 <= answer_idx < len(options)
+                    else 0
+                )
             weighted_sum += value * q["weight"]
 
         # Normalize: max possible = 10 * total_weight → scale to 0–100

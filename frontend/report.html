@@ -98,17 +98,17 @@
   </div>
 
   <div class="cta">
-    <h2>Want help implementing this?</h2>
-    <p>I'll walk you through exactly which of these to automate first — and build it with you in a free 30-minute session.</p>
+    <h2>See where automation saves you 5–10 hours a week</h2>
+    <p>Schedule a free 15-minute automation audit — I'll show you exactly which of these to fix first and what it takes to build it.</p>
     <div class="cta-btns">
-      <a href="https://calendly.com/iswain-dev" class="btn-primary" target="_blank">Book Free Session</a>
+      <a href="https://calendly.com/iswain-dev" class="btn-primary" target="_blank">Schedule Your Free Automation Audit</a>
       <a href="/" class="btn-secondary">Take Another Audit</a>
     </div>
   </div>
 </div>
 
 <script>
-const slug = location.pathname.split('/').pop();
+const slug = encodeURIComponent(location.pathname.split('/').pop());
 
 function scoreColor(score) {
   if (score >= 75) return '#34d399';

@@ -3,11 +3,14 @@ Automation Audit Generator — FastAPI backend
 Run: uvicorn app.main:app --reload --port 8000
 """
 
+import re
 import secrets
 import sqlite3
 import json
 from datetime import datetime, UTC
 from pathlib import Path
+
+_SLUG_RE = re.compile(r"^[A-Za-z0-9_\-]{4,16}$")
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
@@ -157,4 +160,8 @@ def serve_index():
 
 @app.get("/report/{slug}")
 def serve_report(slug: str):
+    # Slug is not used in the file path — always serves report.html.
+    # Validate format anyway to reject obviously malformed requests early.
+    if not _SLUG_RE.match(slug):
+        raise HTTPException(404, "Report not found")
     return FileResponse(FRONTEND / "report.html")
