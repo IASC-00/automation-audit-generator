@@ -7,7 +7,7 @@ class AuditRequest(BaseModel):
         ..., description="restaurant | property_manager | agency | retail | generic"
     )
     business_name: Optional[str] = None
-    answers: dict[str, int] = Field(..., description="{question_id: option_index}")
+    answers: dict[str, int] = Field(..., description="{question_id: option_index}", ge=0, le=3)
 
 
 class ReportRequest(BaseModel):
