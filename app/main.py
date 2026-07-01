@@ -158,6 +158,12 @@ def serve_index():
     return FileResponse(FRONTEND / "index.html")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    # SVG favicon; browsers accept image/svg+xml for the default /favicon.ico request.
+    return FileResponse(FRONTEND / "favicon.svg", media_type="image/svg+xml")
+
+
 @app.get("/report/{slug}")
 def serve_report(slug: str):
     # Slug is not used in the file path — always serves report.html.

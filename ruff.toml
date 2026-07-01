@@ -1,0 +1,4 @@
+# `assert` is the idiomatic way to write pytest checks — S101 is noise in tests,
+# not a security finding. Everything else stays under the global ruff -S gate.
+[lint.per-file-ignores]
+"tests/**" = ["S101"]

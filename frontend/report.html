@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Your Automation Audit Report</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <style>
   :root {
     --bg: #0a0a12; --surface: #12121e; --surface2: #1a1a2e; --border: #2a2a44;
@@ -109,7 +110,8 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- jsPDF vendored locally (previously loaded from a public CDN) so the PDF export works offline / behind a blocking VPN. -->
+<script src="/static/js/jspdf.umd.min.js"></script>
 <script>
 const slug = encodeURIComponent(location.pathname.split('/').pop());
 
