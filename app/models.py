@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Annotated, Optional
 
 
 class AuditRequest(BaseModel):
@@ -7,7 +7,11 @@ class AuditRequest(BaseModel):
         ..., description="restaurant | property_manager | agency | retail | generic"
     )
     business_name: Optional[str] = None
-    answers: dict[str, int] = Field(..., description="{question_id: option_index}", ge=0, le=3)
+    # Constrain each option_index (0–10 headroom; scoring guards the per-question upper
+    # bound). ge/le must sit on the value type, not the dict, or pydantic v2 500s.
+    answers: dict[str, Annotated[int, Field(ge=0, le=10)]] = Field(
+        ..., description="{question_id: option_index}"
+    )
 
 
 class ReportRequest(BaseModel):
