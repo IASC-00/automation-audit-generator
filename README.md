@@ -1,47 +1,64 @@
 # Automation Audit Generator
 
-The **paid front door** for GTM Venture 12 (AI Team Members / "digital ops team" managed automation service). A visitor answers a short questionnaire; the app scores where their manual hours go across five categories and returns a branded report with prioritized, tool-specific recommendations and a downloadable PDF. It also qualifies the buyer for a paid scoping call.
+A business answers a short questionnaire about how it currently operates — what gets repeated, how often, how long it takes, how many people touch it — and the service returns a scored report ranking what is worth automating first.
 
-## Status
-- Restored + working **locally** (2026-07-01). **Not deployed** — the previous Railway URL 404s. Deploy is deferred: the target is a full program templated per vertical (restaurants, bars, dental offices, schools), not a one-off host.
-- Delivery for now: run it guided/local during a paid audit call.
+**Live:** https://audit.iswain.dev
+**Stack:** Python · FastAPI · Pydantic · SQLite
 
-## Run it
+The value is the ranking, not the list. Most owners can name ten things they wish were automatic; what they cannot do is say which one pays for itself first. The scoring is explicit and repeatable, so two businesses answering the same way get the same recommendation, and the reasoning behind a recommendation can be explained rather than asserted.
+
+## Run it locally
+
 ```bash
-# from the repo root
-uv venv .venv                                            # if the venv is missing
-uv pip install -p .venv/bin/python -r requirements.txt   # runtime deps
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8077
 ```
-Then open `http://127.0.0.1:8077/`.
 
-Flow: `/` (questionnaire) → `POST /api/audit` → `/report/{slug}` (branded report + **Download PDF**).
+Then open `http://127.0.0.1:8077/`. No API keys — the scoring is entirely local.
+
+Flow: `/` (questionnaire) → `POST /api/audit` → `/report/{slug}` (report + PDF download).
 
 ## Tests
+
 ```bash
-uv pip install -p .venv/bin/python -r requirements-dev.txt
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/pytest -q
 ```
-Covers the questionnaire, an audit submit/report round-trip, the favicon route, input validation, and a **regression test** for the submit-500 (see below).
+
+Covers the questionnaire, an audit submit/report round-trip, input validation, the favicon route, and a regression test for a submit-500 that shipped once and should not again.
 
 ## API
+
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/questions` | The 5 categories + weighted questions |
-| POST | `/api/audit` | Score answers → store → return the full result (`slug`, scores, recommendations) |
+| GET | `/api/questions` | The 5 categories and their weighted questions |
+| POST | `/api/audit` | Score answers → store → return the result (`slug`, scores, recommendations) |
 | GET | `/api/report/{slug}` | Fetch a stored result as JSON |
 | GET | `/api/admin/stats` | Row counts by industry |
 | GET | `/` · `/report/{slug}` · `/favicon.ico` | Static frontend |
 
-`POST /api/audit` body: `{"industry": "generic", "business_name": "...", "answers": {"<question_id>": <option_index>, ...}}`.
+`POST /api/audit` body: `{"industry": "generic", "business_name": "...", "answers": {"<question_id>": <option_index>, ...}}`
 
 ## Layout
-- `app/main.py` — FastAPI routes, SQLite (`data/audits.db`), slowapi rate-limit on `/api/audit` (10/min)
-- `app/engine/scoring.py` — `score_answers()`, `QUESTIONS`, `CATEGORIES` (5: intake, follow_up, scheduling, reporting, repetitive)
-- `app/engine/recommendations.py` — `get_recommendations()`, `top_priorities()`
-- `frontend/` — `index.html` (questionnaire), `report.html` (branded report + client-side PDF), `favicon.svg`, `js/jspdf.umd.min.js` (vendored)
 
-## Notes for the next build (see the venture roadmap)
-- **jsPDF is now vendored locally** (`frontend/js/jspdf.umd.min.js`) so the PDF export works offline / behind a blocking VPN — no CDN dependency.
-- The report CTA is intentionally **neutral** ("digital ops team", `#book` placeholder) — no personal/partnership name until the entity is set. Wire the real booking link per deployment.
-- Known follow-ups: vertical-tuned question/recommendation sets; then the managed-service wrapper (see `12_Automation_Infrastructure_ROADMAP_*.md`).
+```
+app/main.py                    FastAPI routes, SQLite, rate limiting (10/min on /api/audit)
+app/engine/scoring.py          score_answers(), QUESTIONS, CATEGORIES
+                               (intake, follow_up, scheduling, reporting, repetitive)
+app/engine/recommendations.py  get_recommendations(), top_priorities()
+frontend/                      questionnaire, report page, vendored jsPDF
+tests/                         pytest
+```
+
+The scoring and recommendation rules live in `app/engine/`, deliberately separate from the routes. That is what makes them testable — the rules can be exercised directly without going through HTTP, and changing a weighting never means touching a request handler.
+
+## Implementation notes
+
+- **Validation at the boundary.** Pydantic models reject malformed input with a useful error rather than letting it fail deeper in.
+- **Rate limited.** `/api/audit` is the endpoint worth abusing; slowapi caps it at 10/min.
+- **jsPDF is vendored rather than loaded from a CDN**, so the PDF export works offline and behind a blocking proxy.
+- **Deployment.** Runs in a container on a server I administer, behind a reverse proxy that terminates TLS. It previously ran on a hosted free tier and went offline when the credit was exhausted, which is why it now runs on infrastructure I control.
+
+---
+
+Built by Ian Swain — [iswain.dev](https://iswain.dev)
