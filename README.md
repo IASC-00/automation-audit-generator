@@ -34,8 +34,14 @@ Covers the questionnaire, an audit submit/report round-trip, input validation, t
 | GET | `/api/questions` | The 5 categories and their weighted questions |
 | POST | `/api/audit` | Score answers → store → return the result (`slug`, scores, recommendations) |
 | GET | `/api/report/{slug}` | Fetch a stored result as JSON |
-| GET | `/api/admin/stats` | Row counts by industry |
+| POST | `/api/lead` | Capture a reader of a finished report. Stores only — sends nothing |
+| GET | `/api/admin/stats` | Row counts by industry, plus lead count |
+| GET | `/api/admin/leads` | The captured list, newest first |
 | GET | `/` · `/report/{slug}` · `/favicon.ico` | Static frontend |
+
+**Admin auth.** `/api/admin/*` is gated by `AUDIT_ADMIN_TOKEN` (sent as `x-admin-token`).
+**With the variable unset both endpoints stay open**, which is how they have always behaved — so
+setting it is a deployment decision, not a silent break. Now that addresses are stored here, set it.
 
 `POST /api/audit` body: `{"industry": "generic", "business_name": "...", "answers": {"<question_id>": <option_index>, ...}}`
 

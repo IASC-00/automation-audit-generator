@@ -52,6 +52,20 @@
   .cta h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
   .cta p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.5; }
   .cta-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .lead-form { max-width: 30rem; margin: 0 auto 1rem; text-align: left; }
+  .lead-row { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+  .lead-row > input { flex: 1 1 12rem; min-width: 0; }
+  .lead-form input, .lead-form textarea { background: var(--surface2); color: inherit;
+    border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem;
+    font: inherit; font-size: 0.9rem; width: 100%; }
+  .lead-form textarea { resize: vertical; }
+  .lead-form input:focus, .lead-form textarea:focus { outline: 2px solid var(--accent);
+    outline-offset: 1px; }
+  .lead-row > .btn-primary { flex: 0 0 auto; }
+  .lead-fine { color: var(--muted); font-size: 0.75rem; margin-top: 0.5rem; text-align: center; }
+  .lead-err { color: #fca5a5; font-size: 0.8rem; margin-top: 0.5rem; text-align: center; }
+  .lead-done { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.9rem 1rem; font-size: 0.9rem; margin-bottom: 1rem; }
   .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
     border: none; border-radius: 8px; padding: 0.7rem 1.5rem; font-size: 0.95rem;
     font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
@@ -102,9 +116,30 @@
   <div class="cta">
     <h2>Ready to put these on autopilot?</h2>
     <p>These are the jobs a digital ops team handles for you — intake, follow-up, scheduling, and reporting that run without anyone pushing a button. Book a scoping call to map the two or three worth standing up first.</p>
+    <!-- Was a dead #book anchor. Now an inline capture posting to /api/lead, which
+         stores the address against this report and sends nothing outward. Still
+         name-neutral: no personal or partnership name appears on the page. -->
+    <form id="lead-form" class="lead-form" onsubmit="return submitLead(event)">
+      <div class="lead-row">
+        <input id="lead-email" type="email" required placeholder="you@yourbusiness.com"
+               autocomplete="email" aria-label="Your email address">
+        <button type="submit" class="btn-primary" id="lead-submit">Send me the plan</button>
+      </div>
+      <div class="lead-row">
+        <input id="lead-name" type="text" placeholder="Your name (optional)"
+               autocomplete="name" aria-label="Your name">
+        <input id="lead-business" type="text" placeholder="Business name (optional)"
+               autocomplete="organization" aria-label="Business name">
+      </div>
+      <textarea id="lead-note" rows="2" aria-label="Anything else"
+                placeholder="Anything you'd add? (optional)"></textarea>
+      <div class="lead-fine">No newsletter, no list. This goes to one person who reads it.</div>
+    </form>
+    <div id="lead-done" class="lead-done" hidden>
+      <strong>Got it.</strong> Your report is saved at the link above — keep it. You'll hear back
+      from one person, not a sequence.
+    </div>
     <div class="cta-btns">
-      <!-- Booking link is wired per deployment. Kept neutral (no personal/partnership name) until the entity is set. -->
-      <a href="#book" class="btn-primary">Book a Scoping Call</a>
       <a href="/" class="btn-secondary">Take Another Audit</a>
     </div>
   </div>
@@ -277,6 +312,44 @@ function recHtml(r) {
       <div class="rec-tool">Tools: ${r.tool_hint}</div>
     </div>
   `;
+}
+
+async function submitLead(e) {
+  e.preventDefault();
+  const btn = document.getElementById('lead-submit');
+  const form = document.getElementById('lead-form');
+  form.querySelectorAll('.lead-err').forEach(n => n.remove());
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Sending…';
+  try {
+    const res = await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        // `slug` is encodeURIComponent'd for use in URLs; the API wants the raw value.
+        // A no-op for valid slugs ([A-Za-z0-9_-]{4,16}), correct if that ever widens.
+        slug: decodeURIComponent(slug),
+        email: document.getElementById('lead-email').value.trim(),
+        name: document.getElementById('lead-name').value.trim() || null,
+        business_name: document.getElementById('lead-business').value.trim() || null,
+        note: document.getElementById('lead-note').value.trim() || null,
+      }),
+    });
+    if (!res.ok) throw new Error(res.status === 429
+      ? 'Too many attempts just now — try again in a minute.'
+      : 'That did not send. Try again, or email us directly.');
+    form.hidden = true;
+    document.getElementById('lead-done').hidden = false;
+  } catch (err) {
+    const p = document.createElement('div');
+    p.className = 'lead-err';
+    p.textContent = err.message;
+    form.appendChild(p);
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+  return false;
 }
 
 function copyUrl() {

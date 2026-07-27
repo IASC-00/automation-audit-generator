@@ -18,6 +18,21 @@ class ReportRequest(BaseModel):
     slug: str
 
 
+class LeadRequest(BaseModel):
+    """A reader of a finished report asking to be contacted about fixing it."""
+
+    slug: str
+    # Deliberately permissive. This is a capture form on a free tool, not an auth
+    # boundary — a bad address costs one wasted follow-up, a rejected real address
+    # costs the lead. Length-capped so the column cannot be used as storage.
+    email: Annotated[
+        str, Field(min_length=5, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    ]
+    name: Optional[Annotated[str, Field(max_length=120)]] = None
+    business_name: Optional[Annotated[str, Field(max_length=200)]] = None
+    note: Optional[Annotated[str, Field(max_length=2000)]] = None
+
+
 class CategoryResult(BaseModel):
     key: str
     label: str

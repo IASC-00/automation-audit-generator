@@ -3,6 +3,7 @@ Automation Audit Generator — FastAPI backend
 Run: uvicorn app.main:app --reload --port 8000
 """
 
+import os
 import re
 import secrets
 import sqlite3
@@ -20,7 +21,13 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
-from .models import AuditRequest, AuditResult, CategoryResult, Recommendation
+from .models import (
+    AuditRequest,
+    AuditResult,
+    CategoryResult,
+    LeadRequest,
+    Recommendation,
+)
 from .engine.scoring import score_answers, QUESTIONS, CATEGORIES, CATEGORY_LABELS
 from .engine.recommendations import get_recommendations, top_priorities
 
@@ -51,6 +58,18 @@ def get_db() -> sqlite3.Connection:
             answers TEXT,
             result TEXT,
             created_at TEXT
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS leads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL,
+            email TEXT NOT NULL,
+            name TEXT,
+            business_name TEXT,
+            note TEXT,
+            created_at TEXT NOT NULL,
+            UNIQUE (slug, email)
         )
     """)
     conn.commit()
@@ -132,18 +151,91 @@ def get_report(slug: str):
     return JSONResponse(json.loads(row["result"]))
 
 
+@app.post("/api/lead", status_code=201)
+# Matches /api/audit. 5/min sat exactly on the test suite's own usage, so any new
+# test would have failed on the limiter rather than on the behaviour under test.
+@limiter.limit("10/minute")
+def submit_lead(request: Request, req: LeadRequest):
+    """Capture a reader of a finished report who wants the problems fixed.
+
+    The report is the qualification: by the time someone submits this they have
+    already told us their intake is manual and their admin is eating hours. This
+    endpoint only stores it — nothing is emailed and nothing is sent outward.
+    """
+    db = get_db()
+    exists = db.execute("SELECT 1 FROM audits WHERE slug=?", (req.slug,)).fetchone()
+    if not exists:
+        db.close()
+        raise HTTPException(404, "Report not found")
+
+    # Re-submitting the same address against the same report is a no-op rather
+    # than an error — a double-click must not read as a failure to the reader.
+    db.execute(
+        """INSERT INTO leads (slug, email, name, business_name, note, created_at)
+           VALUES (?,?,?,?,?,?)
+           ON CONFLICT(slug, email) DO NOTHING""",
+        (
+            req.slug,
+            req.email.strip().lower(),
+            req.name,
+            req.business_name,
+            req.note,
+            datetime.now(UTC).isoformat(),
+        ),
+    )
+    db.commit()
+    db.close()
+    return {"ok": True}
+
+
+def _require_admin(request: Request) -> None:
+    """Gate admin reads behind a token when one is configured.
+
+    Opt-in by design: with AUDIT_ADMIN_TOKEN unset the endpoint stays open, which
+    is how it has always behaved, so setting it is a deployment decision and not a
+    silent breaking change. Once leads are stored here, set it.
+    """
+    expected = os.environ.get("AUDIT_ADMIN_TOKEN")
+    if not expected:
+        return
+    supplied = request.headers.get("x-admin-token", "")
+    if not secrets.compare_digest(supplied, expected):
+        raise HTTPException(403, "Forbidden")
+
+
 @app.get("/api/admin/stats")
-def admin_stats():
+def admin_stats(request: Request):
+    _require_admin(request)
     db = get_db()
     rows = db.execute(
         "SELECT industry, COUNT(*) as count FROM audits GROUP BY industry"
     ).fetchall()
     total = db.execute("SELECT COUNT(*) as n FROM audits").fetchone()["n"]
+    leads = db.execute("SELECT COUNT(*) as n FROM leads").fetchone()["n"]
     db.close()
     return {
         "total": total,
+        "leads": leads,
         "by_industry": [dict(r) for r in rows],
+        "admin_token_set": bool(os.environ.get("AUDIT_ADMIN_TOKEN")),
     }
+
+
+@app.get("/api/admin/leads")
+def admin_leads(request: Request, limit: int = 100):
+    """The captured list. Gated by the same token as stats."""
+    _require_admin(request)
+    limit = max(1, min(limit, 500))
+    db = get_db()
+    rows = db.execute(
+        """SELECT l.slug, l.email, l.name, l.business_name, l.note, l.created_at,
+                  a.industry, a.business_name AS audit_business
+           FROM leads l LEFT JOIN audits a ON a.slug = l.slug
+           ORDER BY l.created_at DESC LIMIT ?""",
+        (limit,),
+    ).fetchall()
+    db.close()
+    return {"count": len(rows), "leads": [dict(r) for r in rows]}
 
 
 # ── Static frontend ───────────────────────────────────────────────────────────
