@@ -7,6 +7,9 @@ import os
 import re
 import secrets
 import sqlite3
+import sys
+import urllib.parse
+import urllib.request
 import json
 from datetime import datetime, UTC
 from pathlib import Path
@@ -160,7 +163,8 @@ def submit_lead(request: Request, req: LeadRequest):
 
     The report is the qualification: by the time someone submits this they have
     already told us their intake is manual and their admin is eating hours. This
-    endpoint only stores it — nothing is emailed and nothing is sent outward.
+    endpoint stores it, then POSTs it to LEAD_NOTIFY_WEBHOOK if one is set.
+    With that env var unset it only stores, which is the old behaviour.
     """
     db = get_db()
     exists = db.execute("SELECT 1 FROM audits WHERE slug=?", (req.slug,)).fetchone()
@@ -185,7 +189,65 @@ def submit_lead(request: Request, req: LeadRequest):
     )
     db.commit()
     db.close()
+
+    # Stored first, notified second. If the notify fails the lead is still safe.
+    _notify_lead(
+        {
+            "slug": req.slug,
+            "email": req.email.strip().lower(),
+            "name": req.name,
+            "business_name": req.business_name,
+            "note": req.note,
+            "at": datetime.now(UTC).isoformat(),
+        }
+    )
     return {"ok": True}
+
+
+
+def _notify_lead(lead: dict) -> None:
+    """POST a captured lead to LEAD_NOTIFY_WEBHOOK, if one is configured.
+
+    WHY THIS EXISTS: /api/lead stored leads and told nobody. The report ends
+    with "you'll hear back from one person, not a sequence" — and then nothing
+    happened unless someone manually queried the admin endpoint. Four days after
+    capture went live the table was still empty, so the silence had never even
+    been noticed.
+
+    Deliberately a webhook rather than SMTP: it needs no mail credentials on the
+    box, and it works with anything that accepts a POST.
+
+    Disabled unless LEAD_NOTIFY_WEBHOOK is set. THE LEAD IS ALREADY COMMITTED
+    BEFORE THIS RUNS and every failure is swallowed — a broken or slow webhook
+    must never cost a captured lead, which is the whole point of the endpoint.
+    """
+    url = os.environ.get("LEAD_NOTIFY_WEBHOOK")
+    if not url:
+        return
+
+    # Only ever open http(s). The env var is operator-set rather than user
+    # input, but urlopen honours file:// and custom schemes, so a typo or a
+    # bad deploy could turn this into a local file read. Refuse anything else.
+    scheme = urllib.parse.urlparse(url).scheme.lower()
+    if scheme not in ("http", "https"):
+        print(
+            f"[lead-notify] refusing LEAD_NOTIFY_WEBHOOK with scheme {scheme!r}"
+            " — only http/https are allowed",
+            file=sys.stderr,
+        )
+        return
+
+    try:
+        body = json.dumps(lead).encode("utf-8")
+        req = urllib.request.Request(  # noqa: S310 — scheme restricted to http(s) above
+            url, data=body, headers={"Content-Type": "application/json"}
+        )
+        urllib.request.urlopen(req, timeout=5).read(1)  # noqa: S310 — same
+    except Exception as exc:
+        # Deliberately swallowed. The lead is already committed; a broken or
+        # slow webhook must not turn a captured lead into a 500 for the reader.
+        # Logged so the silence is visible in the container logs.
+        print(f"[lead-notify] webhook POST failed: {exc!r}", file=sys.stderr)
 
 
 def _require_admin(request: Request) -> None:
