@@ -204,6 +204,41 @@ def submit_lead(request: Request, req: LeadRequest):
     return {"ok": True}
 
 
+def _notify_payload(lead: dict) -> dict:
+    """Build the webhook body — a bare arrival signal unless details are opted in.
+
+    WHY REDACTED BY DEFAULT: the webhook URL is the only secret this path has.
+    `_notify_lead` cannot send an auth header, so any receiver is authenticated
+    purely by knowing its URL, and hosted receivers (ntfy.sh and friends) put the
+    body in front of whoever holds it. A lead's email address and their written
+    note about what is broken in their business should not be the thing that
+    leaks if that URL is guessed, logged by a proxy, or pasted somewhere.
+
+    The slug alone is enough to act on: it says a lead arrived and which report
+    it came from, and `/api/admin/leads` — which IS behind a token — has the rest.
+
+    Set LEAD_NOTIFY_INCLUDE_DETAILS=1 only when the receiver is private (a
+    self-hosted endpoint), never for a hosted topic URL.
+    """
+    payload = {
+        "event": "lead",
+        "slug": lead["slug"],
+        "at": lead["at"],
+        "message": (
+            f"New lead on audit report {lead['slug']} — details at /api/admin/leads"
+        ),
+    }
+    if os.environ.get("LEAD_NOTIFY_INCLUDE_DETAILS") == "1":
+        payload.update(
+            {
+                "email": lead["email"],
+                "name": lead["name"],
+                "business_name": lead["business_name"],
+                "note": lead["note"],
+            }
+        )
+    return payload
+
 
 def _notify_lead(lead: dict) -> None:
     """POST a captured lead to LEAD_NOTIFY_WEBHOOK, if one is configured.
@@ -238,7 +273,7 @@ def _notify_lead(lead: dict) -> None:
         return
 
     try:
-        body = json.dumps(lead).encode("utf-8")
+        body = json.dumps(_notify_payload(lead)).encode("utf-8")
         req = urllib.request.Request(  # noqa: S310 — scheme restricted to http(s) above
             url, data=body, headers={"Content-Type": "application/json"}
         )
