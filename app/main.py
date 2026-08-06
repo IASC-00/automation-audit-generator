@@ -14,6 +14,7 @@ import json
 from datetime import datetime, UTC
 from pathlib import Path
 
+
 _SLUG_RE = re.compile(r"^[A-Za-z0-9_\-]{4,16}$")
 
 from fastapi import FastAPI, HTTPException, Request
@@ -33,6 +34,20 @@ from .models import (
 )
 from .engine.scoring import score_answers, QUESTIONS, CATEGORIES, CATEGORY_LABELS
 from .engine.recommendations import get_recommendations, top_priorities
+
+def _const_eq(a: str, b: str) -> bool:
+    """Constant-time comparison that tolerates non-ASCII input.
+
+    `secrets.compare_digest` is `hmac.compare_digest`, which raises TypeError on
+    a str containing non-ASCII. The value compared is a request header and so is
+    attacker-controlled: one accented character in x-admin-token returned an
+    unhandled 500 instead of 403. Encoding to bytes first accepts any input and
+    keeps the timing property.
+    """
+    return secrets.compare_digest(
+        a.encode("utf-8", "surrogateescape"), b.encode("utf-8", "surrogateescape")
+    )
+
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(title="Automation Audit Generator", version="1.0.0")
@@ -296,7 +311,7 @@ def _require_admin(request: Request) -> None:
     if not expected:
         return
     supplied = request.headers.get("x-admin-token", "")
-    if not secrets.compare_digest(supplied, expected):
+    if not _const_eq(supplied, expected):
         raise HTTPException(403, "Forbidden")
 
 
