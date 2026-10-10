@@ -16,8 +16,8 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Automate your lead intake form",
-            "Right now every lead reaches you by hand. An online intake form collects contact details, "
-            "what they need and their timeline, and sends them a confirmation straight away.",
+            "If leads still reach you by hand, an online intake form collects contact details, what they "
+            "need and their timeline, and sends them a confirmation straight away.",
             "Typeform, Jotform, or a simple form on your own site with an auto-reply",
         ),
         (
@@ -26,7 +26,7 @@ RULES: dict[str, list[tuple]] = {
             "Set up an instant auto-reply",
             "A lead who hears nothing may move on to the next business. An automatic confirmation tells "
             "them you have their message and when to expect a reply, which buys you time to answer properly.",
-            "Most form tools include this; Mailchimp or Zapier with Gmail also work",
+            "Many form tools can send this; Mailchimp or Zapier with Gmail also work",
         ),
         (
             MEDIUM_THRESHOLD,
@@ -42,24 +42,24 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Build a 3-touch follow-up sequence",
-            "Leads that go quiet after one message have often just got busy, and without a system they "
-            "are forgotten. A simple Day 1, Day 4, Day 10 email sequence gives each one a second and third nudge.",
+            "Leads that go quiet after one message may just have got busy, and without a system they "
+            "are easy to forget. A simple Day 1, Day 4, Day 10 email sequence gives each one a second and third nudge.",
             "Mailchimp, or a Zapier sequence",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Automate project update emails",
-            "Clients who don't hear from you assume nothing is happening. Automatic emails at each "
-            "milestone cut down the 'just checking in' calls.",
+            "Clients who don't hear from you may assume nothing is happening. Automatic emails at each "
+            "milestone can cut down the 'just checking in' calls.",
             "Email templates triggered by calendar events or project milestones",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Add an automated review request",
-            "The easiest moment to ask a happy client for a review is right after delivery. An automatic "
-            "email with a direct review link asks every time, so you don't have to remember.",
+            "A good moment to ask a happy client for a review is right after delivery. An automatic "
+            "email with a direct review link asks after each job, so you don't have to remember.",
             "An email sent the day after a job is finished",
         ),
     ],
@@ -68,7 +68,7 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Replace email scheduling with a booking link",
-            "Booking by email takes several messages for every appointment. A booking link replaces "
+            "Booking by email can take several messages per appointment. A booking link replaces "
             "them and lets clients book themselves at any hour.",
             "Calendly, Cal.com, or SavvyCal",
         ),
@@ -76,9 +76,9 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Enable automatic appointment reminders",
-            "No-shows cost you time you could have billed. Automatic reminders the day before and an "
-            "hour before mean fewer people forget, with no extra work once they are set up.",
-            "Built into most booking tools, or text reminders through a service such as Twilio",
+            "No-shows cost you time. Automatic reminders the day before and an hour before help fewer "
+            "people forget, with little extra work once they are set up.",
+            "Many booking tools can send these, or text reminders through a service such as Twilio",
         ),
         (
             MEDIUM_THRESHOLD,
@@ -86,7 +86,7 @@ RULES: dict[str, list[tuple]] = {
             "Add a self-service reschedule link",
             "When a client needs to move an appointment, the back-and-forth is friction for both sides. "
             "A reschedule link lets them do it themselves.",
-            "Reschedule links are built into most booking tools",
+            "Many booking tools include a reschedule link",
         ),
     ],
     "reporting": [
@@ -95,8 +95,8 @@ RULES: dict[str, list[tuple]] = {
             "high",
             "Stop doing manual data entry",
             "If you type the same details into more than one place, connect them. Sending your intake "
-            "form straight into a spreadsheet or customer list removes most of the retyping.",
-            "Zapier or Make to send form submissions into Google Sheets or Airtable",
+            "form straight into a spreadsheet or customer list cuts down the retyping.",
+            "Zapier or Make.com to send form submissions into Google Sheets or Airtable",
         ),
         (
             LOW_THRESHOLD,
@@ -112,7 +112,7 @@ RULES: dict[str, list[tuple]] = {
             "Set up payment tracking reminders",
             "Chasing late payments by hand is uncomfortable and easy to put off. Automatic reminders at "
             "3, 7 and 14 days past due do the chasing for you.",
-            "Most invoicing tools, such as Wave or FreshBooks, can send these",
+            "Invoicing tools such as Wave or FreshBooks can send these",
         ),
     ],
     "repetitive": [
@@ -120,15 +120,15 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Audit your top 3 time-wasting tasks",
-            "Most businesses have a few tasks done the same way every week that could be templated or "
+            "You probably have a few tasks done the same way every week that could be templated or "
             "automated. Naming them is the first step.",
-            "Write down the three tasks you dread most. Start with those.",
+            "Write down the three tasks you dread. Start with those.",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Create a client onboarding sequence",
-            "Sending contracts, welcome details and logins by hand each time is slow and inconsistent. "
+            "Sending contracts, welcome details and access details by hand each time is slow and inconsistent. "
             "A standard onboarding sequence runs the same way for every client once it is set up.",
             "An email sequence plus an e-signature tool such as Docusign or Dropbox Sign",
         ),
@@ -136,8 +136,8 @@ RULES: dict[str, list[tuple]] = {
             MEDIUM_THRESHOLD,
             "medium",
             "Batch and schedule your social content",
-            "Posting one at a time interrupts your week. Writing a week of posts in one sitting and "
-            "scheduling them keeps it to a single block of time.",
+            "Posting one at a time can interrupt your week. Writing a week of posts in one sitting and "
+            "scheduling them lets you do it in one block of time.",
             "Buffer, or Meta Business Suite for Facebook and Instagram",
         ),
     ],

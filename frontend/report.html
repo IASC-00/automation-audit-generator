@@ -149,6 +149,12 @@
 <script src="/static/js/jspdf.umd.min.js"></script>
 <script>
 const slug = encodeURIComponent(location.pathname.split('/').pop());
+// The same labels the questionnaire offers. A Map, so a key such as "constructor" cannot resolve.
+const INDUSTRY_LABELS = new Map([
+  ['generic', 'General small business'], ['restaurant', 'Restaurant / Food service'],
+  ['property_manager', 'Property management'], ['agency', 'Agency / Consulting'],
+  ['contractor', 'Contractor / Trades'], ['retail', 'Retail / E-commerce'],
+]);
 
 function downloadPDF() {
   const { jsPDF } = window.jspdf;
@@ -253,7 +259,7 @@ async function load() {
   document.getElementById('report-title').textContent =
     data.business_name ? `${data.business_name} — Automation Report` : 'Your Automation Report';
   document.getElementById('report-meta').textContent =
-    `${data.industry === 'generic' ? 'General small business' : data.industry.replace(/_/g,' ')} · ${new Date(data.created_at).toLocaleDateString()}`;
+    `${INDUSTRY_LABELS.get(data.industry) || 'Small business'} · ${new Date(data.created_at).toLocaleDateString()}`;
 
   document.getElementById('share-url').textContent = location.href;
 
