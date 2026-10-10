@@ -16,25 +16,25 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Automate your lead intake form",
-            "Every lead is currently reaching you manually. An automated intake form collects contact info, "
-            "budget, and timeline — then sends an instant confirmation — without you lifting a finger.",
-            "Typeform, JotForm, or a custom form with Formspree + auto-reply",
+            "Right now every lead reaches you by hand. An online intake form collects contact details, "
+            "what they need and their timeline, and sends them a confirmation straight away.",
+            "Typeform, Jotform, or a simple form on your own site with an auto-reply",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Set up an instant auto-reply",
-            "Leads who don't hear back within 5 minutes are 21x less likely to convert. An automated "
-            "confirmation email buys you time and signals professionalism.",
-            "EmailJS, Mailchimp, or Zapier + Gmail",
+            "A lead who hears nothing may move on to the next business. An automatic confirmation tells "
+            "them you have their message and when to expect a reply, which buys you time to answer properly.",
+            "Most form tools include this; Mailchimp or Zapier with Gmail also work",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Add a pre-qualification step",
-            "Stop spending time on calls with clients who aren't a fit. A short pre-qual form (3–5 questions) "
+            "Stop spending calls on clients who aren't a fit. A short form of three to five questions "
             "filters leads before they reach your calendar.",
-            "A short intake form before the Calendly booking link",
+            "A short intake form in front of your booking link",
         ),
     ],
     "follow_up": [
@@ -42,25 +42,25 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Build a 3-touch follow-up sequence",
-            "Most deals close after 3–5 follow-ups. Without a system, leads fall through the cracks. "
-            "A simple Day 1 / Day 4 / Day 10 email sequence can recover 20–30% of non-responses.",
-            "Mailchimp, ActiveCampaign free tier, or a Zapier sequence",
+            "Leads that go quiet after one message have often just got busy, and without a system they "
+            "are forgotten. A simple Day 1, Day 4, Day 10 email sequence gives each one a second and third nudge.",
+            "Mailchimp, or a Zapier sequence",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Automate project update emails",
-            "Clients who don't hear from you assume nothing is happening. Automated milestone emails "
-            "reduce 'just checking in' calls and build trust without extra work.",
+            "Clients who don't hear from you assume nothing is happening. Automatic emails at each "
+            "milestone cut down the 'just checking in' calls.",
             "Email templates triggered by calendar events or project milestones",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Add an automated review request",
-            "Most satisfied clients will leave a review if asked at the right moment — right after delivery. "
-            "An automated post-project email with a direct review link can double your review volume.",
-            "A simple email 24 hours after project completion",
+            "The easiest moment to ask a happy client for a review is right after delivery. An automatic "
+            "email with a direct review link asks every time, so you don't have to remember.",
+            "An email sent the day after a job is finished",
         ),
     ],
     "scheduling": [
@@ -68,25 +68,25 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Replace email scheduling with a booking link",
-            "Back-and-forth scheduling emails waste 15–30 minutes per appointment. A booking link "
-            "eliminates that entirely and lets clients self-schedule 24/7.",
-            "Calendly free tier, Cal.com (open source), or SavvyCal",
+            "Booking by email takes several messages for every appointment. A booking link replaces "
+            "them and lets clients book themselves at any hour.",
+            "Calendly, Cal.com, or SavvyCal",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Enable automatic appointment reminders",
-            "No-shows cost you billable time. Automated reminders (24h and 1h before) cut no-show rates "
-            "by 50–80% with zero ongoing effort.",
-            "Built into Calendly, or a Twilio SMS + email combo",
+            "No-shows cost you time you could have billed. Automatic reminders the day before and an "
+            "hour before mean fewer people forget, with no extra work once they are set up.",
+            "Built into most booking tools, or text reminders through a service such as Twilio",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Add a self-service reschedule link",
-            "When clients need to reschedule, manual back-and-forth is friction for both sides. "
-            "A reschedule link handles it automatically.",
-            "Calendly reschedule links (included in free tier)",
+            "When a client needs to move an appointment, the back-and-forth is friction for both sides. "
+            "A reschedule link lets them do it themselves.",
+            "Reschedule links are built into most booking tools",
         ),
     ],
     "reporting": [
@@ -94,25 +94,25 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Stop doing manual data entry",
-            "If you're entering the same data in multiple places, there's a better way. Connecting your "
-            "intake form to a simple spreadsheet or CRM eliminates most manual entry.",
-            "Zapier or Make (free tier) to connect form submissions to Google Sheets or Airtable",
+            "If you type the same details into more than one place, connect them. Sending your intake "
+            "form straight into a spreadsheet or customer list removes most of the retyping.",
+            "Zapier or Make to send form submissions into Google Sheets or Airtable",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Use invoice templates",
-            "Writing invoices from scratch wastes time and introduces errors. A template or invoicing tool "
-            "cuts invoice creation from 20 minutes to 2.",
-            "Wave (free), PayPal invoicing, or a Google Docs template",
+            "Writing each invoice from scratch is slow and invites mistakes. A template or invoicing "
+            "tool fills in the repeated parts for you.",
+            "Wave, PayPal invoicing, or a Google Docs template",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Set up payment tracking reminders",
-            "Chasing late payments manually is uncomfortable and time-consuming. Automated reminders at "
-            "Day 3, 7, and 14 past due recover most late payments without awkward calls.",
-            "Wave or FreshBooks free tier with auto-reminders",
+            "Chasing late payments by hand is uncomfortable and easy to put off. Automatic reminders at "
+            "3, 7 and 14 days past due do the chasing for you.",
+            "Most invoicing tools, such as Wave or FreshBooks, can send these",
         ),
     ],
     "repetitive": [
@@ -120,25 +120,25 @@ RULES: dict[str, list[tuple]] = {
             LOW_THRESHOLD,
             "high",
             "Audit your top 3 time-wasting tasks",
-            "Most small businesses have 2–3 tasks they do the same way every week that could be automated "
-            "or templated. Identifying these is the first step.",
-            "Write down the 3 tasks you dread most — those are your highest-ROI automation targets",
+            "Most businesses have a few tasks done the same way every week that could be templated or "
+            "automated. Naming them is the first step.",
+            "Write down the three tasks you dread most. Start with those.",
         ),
         (
             LOW_THRESHOLD,
             "high",
             "Create a client onboarding sequence",
-            "Sending contracts, welcome info, and access details manually every time is slow and "
-            "inconsistent. A standard onboarding sequence runs itself after you set it up once.",
-            "An email sequence + Docusign or HelloSign free tier for contracts",
+            "Sending contracts, welcome details and logins by hand each time is slow and inconsistent. "
+            "A standard onboarding sequence runs the same way for every client once it is set up.",
+            "An email sequence plus an e-signature tool such as Docusign or Dropbox Sign",
         ),
         (
             MEDIUM_THRESHOLD,
             "medium",
             "Batch and schedule your social content",
-            "Posting social media manually one-by-one eats 3–5 hours per week. Batching once a week "
-            "and scheduling cuts this to under an hour.",
-            "Buffer free tier (10 scheduled posts) or Meta Business Suite (free for FB/Instagram)",
+            "Posting one at a time interrupts your week. Writing a week of posts in one sitting and "
+            "scheduling them keeps it to a single block of time.",
+            "Buffer, or Meta Business Suite for Facebook and Instagram",
         ),
     ],
 }

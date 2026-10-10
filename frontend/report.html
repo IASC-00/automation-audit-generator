@@ -253,7 +253,7 @@ async function load() {
   document.getElementById('report-title').textContent =
     data.business_name ? `${data.business_name} — Automation Report` : 'Your Automation Report';
   document.getElementById('report-meta').textContent =
-    `${data.industry.replace('_',' ')} · ${new Date(data.created_at).toLocaleDateString()}`;
+    `${data.industry === 'generic' ? 'General small business' : data.industry.replace(/_/g,' ')} · ${new Date(data.created_at).toLocaleDateString()}`;
 
   document.getElementById('share-url').textContent = location.href;
 
